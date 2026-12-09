@@ -1,0 +1,31 @@
+name: Compilar Bass Quest APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BassQuest-Android-V1.zip'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair projeto
+        run: unzip -q BassQuest-Android-V1.zip -d projeto
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle -p projeto --no-daemon assembleDebug
+      - run: cp projeto/app/build/outputs/apk/debug/app-debug.apk BassQuest-v1.0.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BassQuest-APK
+          path: BassQuest-v1.0.apk
+          if-no-files-found: error
